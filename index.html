@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>iPhone Reactions Cam — Filter Reaksi Gestur Tangan</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <!-- Top Frosted Toolbar -->
+      <header class="top-bar glass">
+        <div class="brand">
+          <div class="brand-dot" aria-hidden="true"></div>
+          <span class="brand-title">iPhone Reactions</span>
+          <span id="ai-status-pill" class="status-pill status-idle">Siap</span>
+        </div>
+
+        <div class="toolbar-actions">
+          <button
+            id="btn-aspect"
+            class="tool-btn"
+            type="button"
+            title="Ubah rasio layar 9:16 atau 16:9"
+          >
+            9:16
+          </button>
+          <button
+            id="btn-mirror"
+            class="tool-btn active"
+            type="button"
+            title="Cerminkan kamera"
+          >
+            Mirror
+          </button>
+          <button
+            id="btn-depth"
+            class="tool-btn active"
+            type="button"
+            title="Tampilkan laser & kembang api di belakang badan"
+          >
+            Belakang Badan
+          </button>
+          <button
+            id="btn-skeleton"
+            class="tool-btn"
+            type="button"
+            title="Tampilkan titik kerangka tangan"
+          >
+            Skeleton
+          </button>
+          <button
+            id="btn-guide"
+            class="tool-btn tool-btn-accent"
+            type="button"
+          >
+            Panduan Gestur
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Camera Stage -->
+      <main class="stage-area">
+        <div id="stage-frame" class="stage-frame ratio-9-16">
+          <video id="webcam" playsinline muted autoplay class="hidden-video"></video>
+          <canvas id="stage-canvas"></canvas>
+
+          <!-- Shutter Flash Overlay -->
+          <div id="shutter-flash" class="shutter-flash"></div>
+
+          <!-- Top Stage HUD (Gesture Progress & Recording Timer) -->
+          <div class="stage-hud-top">
+            <div id="gesture-hud" class="gesture-hud hidden">
+              <span id="gesture-hud-label">Mendeteksi gestur...</span>
+              <div class="gesture-progress-track">
+                <div id="gesture-progress-fill" class="gesture-progress-fill"></div>
+              </div>
+            </div>
+
+            <div id="rec-badge" class="rec-badge hidden">
+              <span class="rec-dot"></span>
+              <span id="rec-timer">00:00</span>
+            </div>
+          </div>
+
+          <!-- Active Effect Pill -->
+          <div id="active-toast" class="active-toast hidden"></div>
+
+          <!-- Welcome / Permission Overlay -->
+          <div id="welcome-overlay" class="welcome-overlay">
+            <div class="welcome-card glass">
+              <div class="welcome-icons" aria-hidden="true">
+                <span>🌧️</span>
+                <span>🫶</span>
+                <span>🤘</span>
+              </div>
+              <h1>Filter Reaksi iPhone</h1>
+              <p>
+                Aktifkan kamera dan tahan gestur tangan selama ±0.5 detik untuk
+                memicu efek hujan awan, hati melayang, sinar laser konser, dan
+                5 reaksi iOS lainnya secara real-time.
+              </p>
+
+              <div id="camera-error" class="camera-error hidden"></div>
+
+              <div class="welcome-actions">
+                <button id="btn-start-cam" class="btn-primary" type="button">
+                  Aktifkan Kamera
+                </button>
+                <button id="btn-start-demo" class="btn-secondary" type="button">
+                  Coba Mode Demo
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- Bottom Dock: 8 Reaction Pills + Camera Controls -->
+      <footer class="bottom-dock glass">
+        <div class="reaction-strip" id="reaction-strip">
+          <button class="reaction-pill" data-effect="rain" type="button">
+            <span class="r-emoji">🌧️</span>
+            <span class="r-name">Hujan</span>
+            <span class="r-combo">👎👎</span>
+          </button>
+          <button class="reaction-pill" data-effect="hearts" type="button">
+            <span class="r-emoji">❤️</span>
+            <span class="r-name">Hati</span>
+            <span class="r-combo">🫶</span>
+          </button>
+          <button class="reaction-pill" data-effect="lasers" type="button">
+            <span class="r-emoji">⚡</span>
+            <span class="r-name">Laser</span>
+            <span class="r-combo">🤘🤘</span>
+          </button>
+          <button class="reaction-pill" data-effect="fireworks" type="button">
+            <span class="r-emoji">🎆</span>
+            <span class="r-name">Kembang Api</span>
+            <span class="r-combo">👍👍</span>
+          </button>
+          <button class="reaction-pill" data-effect="confetti" type="button">
+            <span class="r-emoji">🎉</span>
+            <span class="r-name">Konfeti</span>
+            <span class="r-combo">✌️✌️</span>
+          </button>
+          <button class="reaction-pill" data-effect="balloons" type="button">
+            <span class="r-emoji">🎈</span>
+            <span class="r-name">Balon</span>
+            <span class="r-combo">✌️</span>
+          </button>
+          <button class="reaction-pill" data-effect="thumbs_up" type="button">
+            <span class="r-emoji">👍</span>
+            <span class="r-name">Jempol Naik</span>
+            <span class="r-combo">👍</span>
+          </button>
+          <button class="reaction-pill" data-effect="thumbs_down" type="button">
+            <span class="r-emoji">👎</span>
+            <span class="r-name">Jempol Turun</span>
+            <span class="r-combo">👎</span>
+          </button>
+        </div>
+
+        <div class="capture-controls">
+          <button
+            id="btn-mode-toggle"
+            class="ctrl-btn"
+            type="button"
+            title="Beralih antara Kamera dan Mode Demo"
+          >
+            Mode Demo
+          </button>
+
+          <button
+            id="btn-snapshot"
+            class="shutter-btn"
+            type="button"
+            title="Ambil Foto (PNG)"
+            aria-label="Ambil Foto"
+          >
+            <span class="shutter-inner"></span>
+          </button>
+
+          <button
+            id="btn-record"
+            class="ctrl-btn ctrl-btn-rec"
+            type="button"
+            title="Rekam Video"
+          >
+            <span class="rec-btn-dot"></span>
+            <span id="btn-record-label">Rekam</span>
+          </button>
+
+          <button
+            id="btn-switch-cam"
+            class="ctrl-btn hidden"
+            type="button"
+            title="Ganti Kamera"
+          >
+            Ganti Kam
+          </button>
+        </div>
+      </footer>
+    </div>
+
+    <!-- Gesture Guide Modal -->
+    <div id="guide-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="guide-title">
+      <div class="modal-card glass">
+        <div class="modal-header">
+          <h2 id="guide-title">Panduan Gestur iPhone Reactions</h2>
+          <button id="btn-close-guide" class="modal-close" type="button" aria-label="Tutup">&times;</button>
+        </div>
+        <p class="modal-subtitle">
+          Arahkan tangan ke kamera dan tahan gestur selama <strong>±0.5 detik</strong>.
+          Kamu juga bisa langsung klik tombol reaksi di bawah layar kapan saja.
+        </p>
+
+        <div class="guide-grid">
+          <div class="guide-item featured">
+            <div class="guide-gesture">👎👎</div>
+            <div>
+              <strong>Hujan Badai</strong>
+              <span>Dua tangan jempol mengarah ke bawah</span>
+            </div>
+          </div>
+          <div class="guide-item featured">
+            <div class="guide-gesture">🫶</div>
+            <div>
+              <strong>Hati Melayang</strong>
+              <span>Bentuk hati dengan kedua tangan</span>
+            </div>
+          </div>
+          <div class="guide-item featured">
+            <div class="guide-gesture">🤘🤘</div>
+            <div>
+              <strong>Laser Konser</strong>
+              <span>Dua tangan gestur rock-on (telunjuk & kelingking)</span>
+            </div>
+          </div>
+          <div class="guide-item">
+            <div class="guide-gesture">👍👍</div>
+            <div>
+              <strong>Kembang Api</strong>
+              <span>Dua tangan jempol mengarah ke atas</span>
+            </div>
+          </div>
+          <div class="guide-item">
+            <div class="guide-gesture">✌️✌️</div>
+            <div>
+              <strong>Konfeti</strong>
+              <span>Dua tangan tanda peace (2 jari)</span>
+            </div>
+          </div>
+          <div class="guide-item">
+            <div class="guide-gesture">✌️</div>
+            <div>
+              <strong>Balon</strong>
+              <span>Satu tangan tanda peace</span>
+            </div>
+          </div>
+          <div class="guide-item">
+            <div class="guide-gesture">👍</div>
+            <div>
+              <strong>Gelembung Jempol Naik</strong>
+              <span>Satu tangan jempol ke atas</span>
+            </div>
+          </div>
+          <div class="guide-item">
+            <div class="guide-gesture">👎</div>
+            <div>
+              <strong>Gelembung Jempol Turun</strong>
+              <span>Satu tangan jempol ke bawah</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="guide-tips">
+          <strong>Tips Akurasi:</strong> Pastikan pencahayaan cukup, jarak tangan tidak terlalu dekat ke lensa, dan aktifkan <em>Belakang Badan</em> agar laser & kembang api muncul di belakang tubuhmu.
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
